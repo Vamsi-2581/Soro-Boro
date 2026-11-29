@@ -257,15 +257,15 @@ class Router:
         query: str,
         tools: Iterable[Any] | Mapping[str, Any] | None = None,
         q_hat: float | None = None,
-      ) -> RoutingDecision:
+       ) -> RoutingDecision:
           """Async version of ``route`` that runs the scorer in a thread pool."""
           return await asyncio.to_thread(self.route, query, tools=tools, q_hat=q_hat)
-      async def aroute_batch(
+    async def aroute_batch(
           self,
           queries: Iterable[str],
           tools: Iterable[Any] | Mapping[str, Any] | None = None,
           q_hat: float | None = None,
-      ) -> list[RoutingDecision]:
+       ) -> list[RoutingDecision]:
           """Route ``queries`` concurrently in a thread pool while preserving input order."""
           specs = normalize_tools(tools) if tools is not None else None
           return list(
