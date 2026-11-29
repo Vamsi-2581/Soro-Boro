@@ -18,6 +18,7 @@ agent loop) to run the chosen tool.
 """
 from __future__ import annotations
 
+import asyncio
 import enum
 import os
 from dataclasses import dataclass, field
@@ -251,7 +252,28 @@ class Router:
                     q_hat: float | None = None) -> list[RoutingDecision]:
         specs = normalize_tools(tools) if tools is not None else None
         return [self.route(q, specs, q_hat=q_hat) for q in queries]
-
+    async def aroute(
+        self,
+        query: str,
+        tools: Iterable[Any] | Mapping[str, Any] | None = None,
+        q_hat: float | None = None,
+      ) -> RoutingDecision:
+          """Async version of ``route`` that runs the scorer in a thread pool."""
+          return await asyncio.to_thread(self.route, query, tools=tools, q_hat=q_hat)
+      async def aroute_batch(
+          self,
+          queries: Iterable[str],
+          tools: Iterable[Any] | Mapping[str, Any] | None = None,
+          q_hat: float | None = None,
+      ) -> list[RoutingDecision]:
+          """Route ``queries`` concurrently in a thread pool while preserving input order."""
+          specs = normalize_tools(tools) if tools is not None else None
+          return list(
+              await asyncio.gather(
+                  *(self.aroute(q, specs, q_hat=q_hat) for q in queries)
+              )
+          )
+          
     def __repr__(self) -> str:
         return f"Router(backend={self.backend!r}, q_hat={self.q_hat:.4f})"
 
