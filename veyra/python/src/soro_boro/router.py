@@ -252,7 +252,7 @@ class Router:
                     q_hat: float | None = None) -> list[RoutingDecision]:
         specs = normalize_tools(tools) if tools is not None else None
         return [self.route(q, specs, q_hat=q_hat) for q in queries]
-    async def aroute(
+async def aroute(
         self,
         query: str,
         tools: Iterable[Any] | Mapping[str, Any] | None = None,
@@ -260,7 +260,7 @@ class Router:
       ) -> RoutingDecision:
           """Async version of ``route`` that runs the scorer in a thread pool."""
           return await asyncio.to_thread(self.route, query, tools=tools, q_hat=q_hat)
-      async def aroute_batch(
+  async def aroute_batch(
           self,
           queries: Iterable[str],
           tools: Iterable[Any] | Mapping[str, Any] | None = None,
