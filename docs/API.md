@@ -20,6 +20,8 @@ router = Router.heuristic()                       # weights-free lexical scorer 
 | `Router(scorer, q_hat=None, tools=None)` | Bring your own scorer (see `Scorer`). `tools` sets a default menu. |
 | `router.route(query, tools=None, q_hat=None) -> RoutingDecision` | Route one query. `tools` is any supported format; `q_hat` overrides the gate for this call. |
 | `router.route_batch(queries, tools=None, q_hat=None) -> list[RoutingDecision]` | Route several queries against one menu. |
+| `await router.aroute(query, tools=None, q_hat=None) -> RoutingDecision` | Async variant of `route()` using `asyncio.to_thread`. |
+| `await router.aroute_batch(queries, tools=None, q_hat=None) -> list[RoutingDecision]` | Async variant of `route_batch()` using `asyncio.gather`, preserving query order. |
 | `router.q_hat`, `router.backend` | Current gate value and scorer name. |
 
 ```python
