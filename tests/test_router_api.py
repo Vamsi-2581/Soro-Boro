@@ -260,18 +260,18 @@ def test_aroute_matches_route(router):
         async_d = asyncio.run(router.aroute(q, TOOLS))
         assert async_d.action == sync_d.action
         assert async_d.tool == sync_d.tool
-        assert async_d.selected_tools == sync_d.selected_tools
+        assert async_d.candidates == sync_d.candidates
         assert async_d.confidence == sync_d.confidence
-        assert async_d.probabilities == sync_d.probabilities
+        assert async_d.scores == sync_d.scores
         assert async_d.reason == sync_d.reason
 
     sync_override = router.route("ambiguous", TOOLS, q_hat=0.0)
     async_override = asyncio.run(router.aroute("ambiguous", TOOLS, q_hat=0.0))
     assert async_override.action == sync_override.action
     assert async_override.tool == sync_override.tool
-    assert async_override.selected_tools == sync_override.selected_tools
+    assert async_override.candidates == sync_override.candidates
     assert async_override.confidence == sync_override.confidence
-    assert async_override.probabilities == sync_override.probabilities
+    assert async_override.scores == sync_override.scores
     assert async_override.reason == sync_override.reason
 
 
