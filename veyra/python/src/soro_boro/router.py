@@ -260,6 +260,7 @@ class Router:
        ) -> RoutingDecision:
           """Async version of ``route`` that runs the scorer in a thread pool."""
           return await asyncio.to_thread(self.route, query, tools=tools, q_hat=q_hat)
+
     async def aroute_batch(
           self,
           queries: Iterable[str],
