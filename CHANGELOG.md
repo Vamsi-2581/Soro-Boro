@@ -10,14 +10,14 @@ as in 0.2.0.
 
 ### Added
 - **`soro_boro.Router`**, a high-level routing API: `Router.from_pretrained()`, `Router.heuristic()`,
-  `route()` and `route_batch()`. It returns a typed `RoutingDecision` (`action`, `tool`, `candidates`,
+  `route()` and `route_batch()`, `aroute()`, and `aroute_batch()`. It returns a typed `RoutingDecision` (`action`, `tool`, `candidates`,
   `scores`, `confidence`, `repair_args()`, `to_dict()`).
 - **Tool schema normalisation** (`normalize_tools`, `ToolSpec`) for OpenAI, MCP, Anthropic, LangChain,
   LlamaIndex, dicts, tuples and callables.
 - **`soro-boro` CLI** with `route`, `eval`, `serve`, `doctor` and `convert-head`. Every command takes
   `--heuristic` for offline use.
 - **HTTP server** (`soro-boro[server]`) with `GET /healthz`, `POST /route`, and `POST /v1/route`, which
-  accepts OpenAI messages and returns a `tool_choice`.
+  accepts OpenAI messages and returns a `tool_choice` (using `async def` endpoints).
 - `examples/`: an OpenAI pre-router, an MCP gateway and LangChain/LlamaIndex adapters. All run offline
   and are tested.
 - Docs: `docs/quickstart.md`, `concepts.md`, `API.md`, `FAQ.md`, `RETRAIN_ANALYSIS.md` and

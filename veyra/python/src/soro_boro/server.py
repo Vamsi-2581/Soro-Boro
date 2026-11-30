@@ -43,27 +43,27 @@ def create_app(router: Router):
     app = FastAPI(title="Soro-Boro router", version=__import__("soro_boro").__version__)
 
     @app.get("/healthz")
-    def healthz() -> dict[str, Any]:
+    async def healthz() -> dict[str, Any]:
         return {"ok": True, "backend": router.backend, "q_hat": router.q_hat}
 
-    def _route(query: str, tools: Any, q_hat: float | None) -> Any:
+    async def _route(query: str, tools: Any, q_hat: float | None) -> Any:
         try:
-            return router.route(query, tools=tools, q_hat=q_hat)
+            return await  router.aroute(query, tools=tools, q_hat=q_hat)
         except (ToolSchemaError, ValueError, TypeError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/route")
-    def route(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    async def route(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
         if "query" not in body:
             raise HTTPException(status_code=400, detail="missing 'query'")
-        return _route(body["query"], body.get("tools") or [], body.get("q_hat")).to_dict()
+        return (await _route(body["query"], body.get("tools") or [], body.get("q_hat"))).to_dict()
 
     @app.post("/v1/route")
-    def route_openai(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    async def route_openai(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
         query = _last_user_text(body.get("messages") or [])
         if not query:
             raise HTTPException(status_code=400, detail="no user message found in 'messages'")
-        d = _route(query, body.get("tools") or [], body.get("q_hat"))
+        d = await _route(query, body.get("tools") or [], body.get("q_hat"))
         return {"decision": d.to_dict(), "tool_choice": tool_choice_for(d)}
 
     return app

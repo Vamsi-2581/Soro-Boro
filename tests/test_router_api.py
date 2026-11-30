@@ -1,6 +1,8 @@
 """Tests for the high-level soro_boro.Router API, CLI and HTTP server (no weights needed)."""
 from __future__ import annotations
 
+import asyncio
+import inspect
 import json
 import warnings
 from types import SimpleNamespace
@@ -252,6 +254,48 @@ def test_server(router):
     assert c.post("/v1/route", json={"messages": []}).status_code == 400
 
 
+def test_aroute_matches_route(router):
+    for q in ("plan?", "ambiguous", "poem"):
+        sync_d = router.route(q, TOOLS)
+        async_d = asyncio.run(router.aroute(q, TOOLS))
+        assert async_d.action == sync_d.action
+        assert async_d.tool == sync_d.tool
+        assert async_d.candidates == sync_d.candidates
+        assert async_d.confidence == sync_d.confidence
+        assert async_d.scores == sync_d.scores
+        assert async_d.reason == sync_d.reason
+
+    sync_override = router.route("ambiguous", TOOLS, q_hat=0.0)
+    async_override = asyncio.run(router.aroute("ambiguous", TOOLS, q_hat=0.0))
+    assert async_override.action == sync_override.action
+    assert async_override.tool == sync_override.tool
+    assert async_override.candidates == sync_override.candidates
+    assert async_override.confidence == sync_override.confidence
+    assert async_override.scores == sync_override.scores
+    assert async_override.reason == sync_override.reason
+
+
+def test_aroute_batch_preserves_order(router):
+    queries = ["poem", "plan?", "ambiguous", "flat"]
+    sync_decisions = router.route_batch(queries, TOOLS)
+    async_decisions = asyncio.run(router.aroute_batch(queries, TOOLS))
+    assert [d.query for d in async_decisions] == queries
+    assert [(d.action, d.tool) for d in async_decisions] == [
+        (d.action, d.tool) for d in sync_decisions
+    ]
+    assert asyncio.run(router.aroute_batch([], TOOLS)) == []
+
+
+def test_server_endpoints_are_async(router):
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from soro_boro.server import create_app
+
+    routes = {r.path: r for r in create_app(router).routes if hasattr(r, "endpoint")}
+    for path in ("/healthz", "/route", "/v1/route"):
+        assert path in routes
+        assert inspect.iscoroutinefunction(routes[path].endpoint)
+        
 # ------------------------------------------------------------------ old API
 def test_old_harness_candidates_warns():
     from soro import SoroHarness
